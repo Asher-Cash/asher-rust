@@ -6,7 +6,7 @@ mod invoices;
 mod payment_links;
 mod transactions;
 
-pub use customers::{CreateCustomerParams, Customers, ListCustomersParams};
+pub use customers::{CreateCustomerParams, Customers, ListCustomersParams, UpdateCustomerParams};
 pub use invoices::{InvoiceParams, Invoices, ListInvoicesParams};
-pub use payment_links::{CreatePaymentLinkParams, ListPaymentLinksParams, PaymentLinks};
+pub use payment_links::{CreatePaymentLinkParams, ListPaymentLinksParams, PaymentLinks, UpdatePaymentLinkParams};
 pub use transactions::{ListTransactionsParams, TransactionFilters, Transactions};

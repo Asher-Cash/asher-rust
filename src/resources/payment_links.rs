@@ -161,6 +161,71 @@ impl CreatePaymentLinkParams {
     }
 }
 
+/// Body parameters for [`PaymentLinks::update`].
+///
+/// The update replaces the link: any field you leave unset is cleared, except
+/// `product_id`, which keeps its value (`0` goes back to your default product).
+#[derive(Debug, Clone, Serialize)]
+pub struct UpdatePaymentLinkParams {
+    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<DateTime<Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_amount: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_amount: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub redirect_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<i64>,
+}
+
+impl UpdatePaymentLinkParams {
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            expires_at: None,
+            min_amount: None,
+            max_amount: None,
+            description: None,
+            redirect_url: None,
+            product_id: None,
+        }
+    }
+
+    pub fn expires_at(mut self, expires_at: DateTime<Utc>) -> Self {
+        self.expires_at = Some(expires_at);
+        self
+    }
+
+    pub fn min_amount(mut self, min_amount: f64) -> Self {
+        self.min_amount = Some(min_amount);
+        self
+    }
+
+    pub fn max_amount(mut self, max_amount: f64) -> Self {
+        self.max_amount = Some(max_amount);
+        self
+    }
+
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    pub fn redirect_url(mut self, redirect_url: impl Into<String>) -> Self {
+        self.redirect_url = Some(redirect_url.into());
+        self
+    }
+
+    pub fn product_id(mut self, product_id: i64) -> Self {
+        self.product_id = Some(product_id);
+        self
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct ListEnvelope {
     total: u64,
@@ -220,6 +285,19 @@ impl PaymentLinks {
                 Some(&params),
                 idempotency_key,
             )
+            .await?;
+        Ok(envelope.payment_link)
+    }
+
+    /// Replace a payment link's details. Any field left unset is cleared (no
+    /// `expires_at` removes the expiry), so set the current value of everything
+    /// you want to keep. The one exception is `product_id`: left unset, the link
+    /// keeps its product. The amount, asset and currency can't be changed.
+    pub async fn update(&self, id: i64, params: UpdatePaymentLinkParams) -> Result<PaymentLink, Error> {
+        let path = format!("/v1/payment-links/{id}");
+        let envelope: SingleEnvelope = self
+            .inner
+            .execute_json(Method::PUT, &path, None::<&()>, Some(&params), None)
             .await?;
         Ok(envelope.payment_link)
     }
