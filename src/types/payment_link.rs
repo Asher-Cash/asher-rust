@@ -27,6 +27,10 @@ pub struct PaymentLink {
     pub source: PaymentLinkSource,
     pub total_collected: f64,
     pub created_at: DateTime<Utc>,
+    /// The product shown at checkout. `None` means your account's default
+    /// product.
+    pub product_id: Option<i64>,
+    pub product_name: Option<String>,
 }
 
 /// Where a payment link was created from.

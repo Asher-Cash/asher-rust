@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 
+use super::FeeBreakdown;
+
 /// A completed (or in-flight) payment. Transactions are read-only -- they
 /// are produced by payments against payment links / invoices, never
 /// created directly through the API.
@@ -17,8 +19,7 @@ pub struct Transaction {
     pub amount_usd: Option<f64>,
     pub fee_amount: f64,
     pub customer_id: Option<i64>,
-    /// Currently always `None` (a server-side limitation) -- don't rely on
-    /// this being populated.
+    /// Amount in `local_currency`. `None` when no local value was recorded.
     pub local_amount: Option<f64>,
     pub fee_currency: String,
     pub asset_symbol: Option<String>,
@@ -29,4 +30,13 @@ pub struct Transaction {
     pub sender_address: Option<String>,
     pub receiver_address: Option<String>,
     pub created_at: DateTime<Utc>,
+    /// What actually arrived, in the crypto asset. Can differ from `amount`.
+    pub received_amount: Option<f64>,
+    /// Naira per coin when converted: the quoted rate until sold, then the
+    /// sale rate. `None` if kept in crypto.
+    pub conversion_rate: Option<f64>,
+    /// Naira value the payment was converted to.
+    pub conversion_ngn: Option<f64>,
+    /// Fee and VAT breakdown. `None` on older payments.
+    pub fees: Option<FeeBreakdown>,
 }

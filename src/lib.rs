@@ -66,4 +66,6 @@ pub mod webhook;
 pub use client::{Client, ClientBuilder};
 pub use error::{Error, SignatureVerificationError};
 pub use pagination::ListResponse;
-pub use types::{Customer, Event, Invoice, PaymentEventData, PaymentLink, Transaction};
+pub use types::{
+    Customer, Event, FeeBreakdown, Invoice, PaymentEventData, PaymentLink, Transaction,
+};

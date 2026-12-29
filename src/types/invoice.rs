@@ -24,4 +24,8 @@ pub struct Invoice {
     pub customer_email: Option<String>,
     pub business_name: String,
     pub created_at: DateTime<Utc>,
+    /// The product shown at checkout. `None` means your account's default
+    /// product.
+    pub product_id: Option<i64>,
+    pub product_name: Option<String>,
 }

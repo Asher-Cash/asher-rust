@@ -62,6 +62,10 @@ pub struct CreatePaymentLinkParams {
     pub is_single_use: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_recurring: Option<bool>,
+    /// Which of your products to show at checkout. Omit to use your default
+    /// product.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<i64>,
     /// Overrides the auto-generated `Idempotency-Key` header for this
     /// request. Not sent in the request body.
     #[serde(skip)]
@@ -85,6 +89,7 @@ impl CreatePaymentLinkParams {
             is_fixed_amount: None,
             is_single_use: None,
             is_recurring: None,
+            product_id: None,
             idempotency_key: None,
         }
     }
@@ -141,6 +146,11 @@ impl CreatePaymentLinkParams {
 
     pub fn is_recurring(mut self, is_recurring: bool) -> Self {
         self.is_recurring = Some(is_recurring);
+        self
+    }
+
+    pub fn product_id(mut self, product_id: i64) -> Self {
+        self.product_id = Some(product_id);
         self
     }
 
