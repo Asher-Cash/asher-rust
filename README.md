@@ -13,15 +13,11 @@ Rust servers already run.
 
 ## Install
 
-```sh
-cargo add asher
-```
-
-Or in `Cargo.toml`:
+Install from GitHub. In `Cargo.toml`:
 
 ```toml
 [dependencies]
-asher = "0.1"
+asher = { git = "https://github.com/Asher-Cash/asher-rust.git" }
 tokio = { version = "1", features = ["full"] }
 ```
 

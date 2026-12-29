@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 
+use super::FeeBreakdown;
+
 /// A verified webhook event, returned by
 /// [`crate::webhook::construct_event`].
 ///
@@ -18,6 +20,8 @@ pub struct Event {
     pub event_type: String,
     /// Unix timestamp (seconds) of when the event was created.
     pub created: i64,
+    /// `true` for real payments, `false` for test mode.
+    pub livemode: Option<bool>,
     pub data: serde_json::Value,
 }
 
@@ -49,4 +53,10 @@ pub struct PaymentEventData {
     pub invoice_id: Option<i64>,
     pub invoice_number: Option<String>,
     pub created_at: DateTime<Utc>,
+    /// What actually arrived, in the crypto asset. Can differ from `amount`.
+    pub received_amount: Option<f64>,
+    /// How much more than `amount` arrived; `0` if none.
+    pub surplus_amount: Option<f64>,
+    /// Fee and VAT breakdown. `None` on older payments.
+    pub fees: Option<FeeBreakdown>,
 }

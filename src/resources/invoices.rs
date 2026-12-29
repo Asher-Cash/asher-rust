@@ -57,6 +57,15 @@ pub struct InvoiceParams {
     pub customer_name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_email: Option<String>,
+    /// Optional. Amounts are always in your account's currency (e.g. NGN);
+    /// if sent, this must match it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    /// Which of your products to show at checkout. Omit on create to use your
+    /// default product, or on update to keep the current one; `0` on update
+    /// goes back to the default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<i64>,
     /// Overrides the auto-generated `Idempotency-Key` header on
     /// [`Invoices::create`]. Not sent in the request body. Ignored by
     /// [`Invoices::update`], which is not idempotent (`PUT`).
@@ -74,6 +83,8 @@ impl InvoiceParams {
             asset_id: None,
             customer_name: customer_name.into(),
             customer_email: None,
+            currency: None,
+            product_id: None,
             idempotency_key: None,
         }
     }
@@ -95,6 +106,16 @@ impl InvoiceParams {
 
     pub fn customer_email(mut self, customer_email: impl Into<String>) -> Self {
         self.customer_email = Some(customer_email.into());
+        self
+    }
+
+    pub fn currency(mut self, currency: impl Into<String>) -> Self {
+        self.currency = Some(currency.into());
+        self
+    }
+
+    pub fn product_id(mut self, product_id: i64) -> Self {
+        self.product_id = Some(product_id);
         self
     }
 
@@ -133,7 +154,13 @@ impl Invoices {
     pub async fn list(&self, params: ListInvoicesParams) -> Result<ListResponse<Invoice>, Error> {
         let envelope: ListEnvelope = self
             .inner
-            .execute_json(Method::GET, "/v1/invoices", Some(&params), None::<&()>, None)
+            .execute_json(
+                Method::GET,
+                "/v1/invoices",
+                Some(&params),
+                None::<&()>,
+                None,
+            )
             .await?;
         Ok(ListResponse {
             data: envelope.invoices,

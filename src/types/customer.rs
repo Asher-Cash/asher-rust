@@ -14,4 +14,7 @@ pub struct Customer {
     pub transaction_count: i64,
     pub last_transaction_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
+    /// Total in your account's currency. `None` when no payment has a local
+    /// value.
+    pub total_spent_local: Option<f64>,
 }
