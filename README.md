@@ -72,6 +72,7 @@ Every resource is reached off `Client`. All methods are `async fn` returning
 |---|---|---|---|
 | `client.payment_links()` | `.list(params)` | `GET /v1/payment-links` | `payment_links:read` |
 | | `.create(params)` | `POST /v1/payment-links` | `payment_links:write` |
+| | `.update(id, params)` | `PUT /v1/payment-links/{id}` | `payment_links:write` |
 | | `.deactivate(id)` | `PUT /v1/payment-links/{id}/deactivate` | `payment_links:write` |
 | | `.list_auto_paging(params)` | (paginated `GET`) | `payment_links:read` |
 | `client.invoices()` | `.list(params)` | `GET /v1/invoices` | `invoices:read` |
@@ -84,7 +85,21 @@ Every resource is reached off `Client`. All methods are `async fn` returning
 | | `.list_auto_paging(params)` | (paginated `GET`) | `transactions:read` |
 | `client.customers()` | `.list(params)` | `GET /v1/customers` | `customers:read` |
 | | `.create(params)` | `POST /v1/customers` | `customers:write` |
+| | `.update(id, params)` | `PUT /v1/customers/{id}` | `customers:write` |
 | | `.list_auto_paging(params)` | (paginated `GET`) | `customers:read` |
+
+`payment_links().update` and `customers().update` replace the record: any field you leave out is
+cleared, so pass the current value of everything you want to keep. The one exception
+is a payment link's `product_id`, which stays as it is when you leave it out (`0` goes
+back to your default product). A link's amount, asset and currency can't be changed
+after it is created.
+
+```rust,ignore
+let mut params = UpdateCustomerParams::new(customer.email).phone("+2348012345678");
+params.name = customer.name;
+params.notes = customer.notes;
+client.customers().update(customer.id, params).await?;
+```
 
 `list()` returns `asher::ListResponse<T> { data: Vec<T>, total: u64 }` for
 one page. Scopes are granted per API key in the Asher dashboard — a request

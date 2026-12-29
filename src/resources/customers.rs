@@ -93,6 +93,46 @@ impl CreateCustomerParams {
     }
 }
 
+/// Body parameters for [`Customers::update`].
+///
+/// The update replaces the customer: any field you leave unset is cleared.
+#[derive(Debug, Clone, Serialize)]
+pub struct UpdateCustomerParams {
+    pub email: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+impl UpdateCustomerParams {
+    pub fn new(email: impl Into<String>) -> Self {
+        Self {
+            email: email.into(),
+            name: None,
+            phone: None,
+            notes: None,
+        }
+    }
+
+    pub fn name(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    pub fn phone(mut self, phone: impl Into<String>) -> Self {
+        self.phone = Some(phone.into());
+        self
+    }
+
+    pub fn notes(mut self, notes: impl Into<String>) -> Self {
+        self.notes = Some(notes.into());
+        self
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct ListEnvelope {
     total: u64,
@@ -152,6 +192,17 @@ impl Customers {
                 Some(&params),
                 idempotency_key,
             )
+            .await?;
+        Ok(envelope.customer)
+    }
+
+    /// Replace a customer's details. Any field left unset is cleared, so set the
+    /// current value of everything you want to keep.
+    pub async fn update(&self, id: i64, params: UpdateCustomerParams) -> Result<Customer, Error> {
+        let path = format!("/v1/customers/{id}");
+        let envelope: SingleEnvelope = self
+            .inner
+            .execute_json(Method::PUT, &path, None::<&()>, Some(&params), None)
             .await?;
         Ok(envelope.customer)
     }
